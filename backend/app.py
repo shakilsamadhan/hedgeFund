@@ -4,10 +4,11 @@ Initializes app, includes routers, and configures middleware.
 """
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from .routers import assets, trades, holdings, macro, watchlist
-from .routers import assetdata
-from .database import Base, engine
-from .routers.macro import router as macro_router
+from backend.routers import assets, trades, holdings, macro, watchlist
+from backend.routers import assetdata
+from backend.database import Base, engine
+from backend.routers.macro import router as macro_router
+
 
 
 app = FastAPI(
@@ -39,3 +40,4 @@ app.include_router(assetdata.router, prefix="/api", tags=["AssetData"])
 def health_check():
     """Health check endpoint"""
     return {"status": "ok"}
+    

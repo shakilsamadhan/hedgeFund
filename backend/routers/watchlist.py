@@ -10,7 +10,7 @@ import math
 from ..database import get_db
 from ..models import WatchListItem
 from ..schemas import WatchItemCreate, WatchItem, WatchItemWithData
-from ..services.bloomberg import fetch_watchlist_data
+# from ..services.bloomberg import fetch_watchlist_data
 
 router = APIRouter(prefix="/api/watchlist", tags=["WatchList"])
 
@@ -49,37 +49,37 @@ def remove_from_watch(
     return
 
 
-@router.get("")
-async def list_watch(db: Session = Depends(get_db)):
-    """
-    List all watch list entries, merging in Bloomberg data.
-    Rows whose Bloomberg fetch fails will appear in the `errors` list.
-    """
-    items = db.query(WatchListItem).all()
-    results: List[Dict[str, Any]] = []
+# @router.get("")
+# async def list_watch(db: Session = Depends(get_db)):
+#     """
+#     List all watch list entries, merging in Bloomberg data.
+#     Rows whose Bloomberg fetch fails will appear in the `errors` list.
+#     """
+#     items = db.query(WatchListItem).all()
+#     results: List[Dict[str, Any]] = []
 
-    for itm in items:
-        try:
-            data = fetch_watchlist_data(itm.cusip, itm.asset_type.value)
-        except Exception as e:
-            # Skip this row but include an inline error message
-            results.append({
-                "id": itm.id,
-                "cusip": itm.cusip,
-                "asset_type": itm.asset_type.value,
-                "error": f"Fetch failed: {e}"
-            })
-            continue
+#     for itm in items:
+#         try:
+#             data = fetch_watchlist_data(itm.cusip, itm.asset_type.value)
+#         except Exception as e:
+#             # Skip this row but include an inline error message
+#             results.append({
+#                 "id": itm.id,
+#                 "cusip": itm.cusip,
+#                 "asset_type": itm.asset_type.value,
+#                 "error": f"Fetch failed: {e}"
+#             })
+#             continue
 
-        # Merge static DB fields and dynamic Bloomberg data
-        merged = {**jsonable_encoder(itm), **data}
+#         # Merge static DB fields and dynamic Bloomberg data
+#         merged = {**jsonable_encoder(itm), **data}
 
-        # Coerce any NaN floats to None so JSON serialization won't fail
-        for key, val in merged.items():
-            if isinstance(val, float) and math.isnan(val):
-                merged[key] = None
+#         # Coerce any NaN floats to None so JSON serialization won't fail
+#         for key, val in merged.items():
+#             if isinstance(val, float) and math.isnan(val):
+#                 merged[key] = None
 
-        results.append(merged)
+#         results.append(merged)
 
-    # Return raw JSON so we can include the custom "error" field
-    return JSONResponse(content=jsonable_encoder(results))
+#     # Return raw JSON so we can include the custom "error" field
+#     return JSONResponse(content=jsonable_encoder(results))

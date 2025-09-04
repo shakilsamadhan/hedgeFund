@@ -4,7 +4,7 @@ Router for Asset endpoints.
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 from backend import crud, schemas, database
-from backend.bloomberg import BloombergClient
+# from backend.bloomberg import BloombergClient
 from ..database import get_db
 
 
@@ -14,13 +14,13 @@ router = APIRouter()
 def read_assets(db: Session = Depends(database.get_db)):
     return crud.get_assets(db)
 
-@router.post("/fetch", response_model=schemas.Asset)
-def fetch_asset(data: schemas.AssetFetch, client: BloombergClient = Depends()):
-    # wrap bloomberg fetch by CUSIP/type
-    fetched = client.bulk_fetch([data.cusip], data.fields)
-    if not fetched:
-        raise HTTPException(404, "Asset not found")
-    return schemas.Asset(**{**fetched[data.cusip], "cusip": data.cusip})
+# @router.post("/fetch", response_model=schemas.Asset)
+# def fetch_asset(data: schemas.AssetFetch, client: BloombergClient = Depends()):
+#     # wrap bloomberg fetch by CUSIP/type
+#     fetched = client.bulk_fetch([data.cusip], data.fields)
+#     if not fetched:
+#         raise HTTPException(404, "Asset not found")
+#     return schemas.Asset(**{**fetched[data.cusip], "cusip": data.cusip})
 
 @router.post("/", response_model=schemas.Asset)
 def create_asset(asset: schemas.AssetCreate, db: Session = Depends(database.get_db)):

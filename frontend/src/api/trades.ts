@@ -1,7 +1,7 @@
 // frontend/src/api/trades.ts
 
 import axios from "axios";
-import axios from "./client";
+// import axios from "./client";
 
 
 export interface Trade {

@@ -7,7 +7,7 @@ from fastapi.encoders import jsonable_encoder
 from typing import List, Tuple
 import math
 
-from ..services.bloomberg import get_raw_bloomberg_data, normalize_macro_df, FIELDS
+# from ..services.bloomberg import get_raw_bloomberg_data, normalize_macro_df, FIELDS
 from ..schemas import MacroResponse
 
 # Router setup: prefix and disable automatic slash-redirect
@@ -27,39 +27,39 @@ MACRO_GROUPS: List[Tuple[str, List[str]]] = [
     ("Currencies",  ["DXY Curncy", "EUR Curncy", "GBP Curncy", "JPY Curncy", "BTC Curncy"]),
 ]
 
-@router.get("/", response_model=List[MacroResponse])
-async def get_macro_indicators():
-    all_results = []
+# @router.get("/", response_model=List[MacroResponse])
+# async def get_macro_indicators():
+#     all_results = []
 
-    for group_name, tickers in MACRO_GROUPS:
-        try:
-            # Fetch each group's data off the main thread
-            raw_df = await run_in_threadpool(get_raw_bloomberg_data, tickers, FIELDS)
-            df = normalize_macro_df(raw_df)
-        except Exception as e:
-            raise HTTPException(
-                status_code=503,
-                detail=f"Error fetching {group_name} data: {e}"
-            )
+#     for group_name, tickers in MACRO_GROUPS:
+#         try:
+#             # Fetch each group's data off the main thread
+#             raw_df = await run_in_threadpool(get_raw_bloomberg_data, tickers, FIELDS)
+#             df = normalize_macro_df(raw_df)
+#         except Exception as e:
+#             raise HTTPException(
+#                 status_code=503,
+#                 detail=f"Error fetching {group_name} data: {e}"
+#             )
 
-        # Attach the group label to each record
-        for record in df.to_dict(orient="records"):
-            record["group"] = group_name
-            all_results.append(record)
+#         # Attach the group label to each record
+#         for record in df.to_dict(orient="records"):
+#             record["group"] = group_name
+#             all_results.append(record)
 
-    # Sanitize NaNs by converting float('nan') to None
-    sanitized = []
-    for rec in all_results:
-        clean = {}
-        for key, val in rec.items():
-            if isinstance(val, float) and math.isnan(val):
-                clean[key] = None
-            else:
-                clean[key] = val
-        sanitized.append(clean)
+#     # Sanitize NaNs by converting float('nan') to None
+#     sanitized = []
+#     for rec in all_results:
+#         clean = {}
+#         for key, val in rec.items():
+#             if isinstance(val, float) and math.isnan(val):
+#                 clean[key] = None
+#             else:
+#                 clean[key] = val
+#         sanitized.append(clean)
 
-    # Encode and return the JSON-safe payload
-    return JSONResponse(
-        content=jsonable_encoder(sanitized),
-        media_type="application/json",
-    )
+#     # Encode and return the JSON-safe payload
+#     return JSONResponse(
+#         content=jsonable_encoder(sanitized),
+#         media_type="application/json",
+#     )
